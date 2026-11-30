@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "terranet-netops-toolkit"
+version = "0.1.0"
+description = "Offline, read-only RouterOS configuration auditing for independent ISPs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = []
+[project.scripts]
+terranet-netops = "terranet_netops.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
