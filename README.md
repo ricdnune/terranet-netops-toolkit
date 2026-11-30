@@ -1,42 +1,89 @@
 # Terranet NetOps Toolkit
 
-Small, offline network operations tools for independent internet service providers.
+**Practical, offline network operations tools for independent Internet service providers.**
 
-The initial release focuses on reviewing RouterOS text configuration exports without connecting to a router. It is inspired by practical ISP operations and earlier backup automation work; it is a new implementation, not an export of private production repositories.
+[![CI](https://github.com/ricdnune/terranet-netops-toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/ricdnune/terranet-netops-toolkit/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
+![Mode](https://img.shields.io/badge/Mode-Offline%20%2F%20Read--only-0e9488)
 
-## Features in 0.1.0
+[Releases](https://github.com/ricdnune/terranet-netops-toolkit/releases) · [Report a bug](https://github.com/ricdnune/terranet-netops-toolkit/issues) · [Discussions](https://github.com/ricdnune/terranet-netops-toolkit/discussions) · [Español](docs/es.md)
 
-- Seven static configuration checks: management services, address scope, DNS, broad input accept rules, SOCKS, bandwidth server authentication and SSH crypto.
-- JSON and CSV reports with fixed rule messages and source line numbers; no raw configuration values in report output.
-- Counts of recognized configuration commands (not a live device inventory).
-- Offline operation with no third-party runtime dependencies.
-- Synthetic example and automated tests.
+## Why this project?
+
+Small ISPs often manage complex networks with limited engineering resources. Terranet NetOps Toolkit aims to make routine network review more accessible through lightweight, reusable utilities.
+
+The project is inspired by practical ISP operations in Ecuador and earlier backup automation work. It is a new implementation, not an export of private production repositories. External adoption has not yet been established.
+
+## What works today?
+
+| Capability | Status |
+| --- | --- |
+| RouterOS text export auditing | Available |
+| Seven static security checks | Available |
+| JSON and CSV reports | Available |
+| Human-readable terminal and standalone HTML reports | Available on main after this change |
+| Configuration redaction | Planned |
+| BGP/OSPF validation and structured inventory | Planned |
+| Huawei OLT, Zabbix and Proxmox integrations | Planned |
 
 ## Quick start
 
-Requires Python 3.10 or later.
+Requires Python 3.10 or later. No third-party runtime dependencies.
 
-```sh
+```bash
+git clone https://github.com/ricdnune/terranet-netops-toolkit.git
+cd terranet-netops-toolkit
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install .
+terranet-netops audit examples/synthetic.rsc --format table
+```
+
+For the published v0.1.0 release, omit the table option or use JSON/CSV; table and HTML are new development features.
+
+## Reporting
+
+```bash
 terranet-netops audit examples/synthetic.rsc
 terranet-netops audit examples/synthetic.rsc --format csv
+terranet-netops audit examples/synthetic.rsc --format html > report.html
+```
+
+Open the HTML file in your browser. No server, JavaScript, internet connection or external assets are required. The report includes severity totals, finding details, recognized command counts and review limitations.
+
+Use `--fail-on-high` to return exit code 1 when high-severity findings exist. Invalid input returns exit code 2. JSON remains the default format for compatibility with existing scripts.
+
+## Audit catalog
+
+| Rule | Review item | Severity |
+| --- | --- | --- |
+| ROS001 | Explicitly enabled plaintext management services | Medium |
+| ROS002 | Explicitly unrestricted management address scope | Medium |
+| ROS003 | Remote DNS requests enabled | Medium |
+| ROS004 | INPUT accept rule without explicit match conditions | High |
+| ROS005 | SOCKS proxy enabled | Medium |
+| ROS006 | Bandwidth server explicitly enabled without authentication | Medium |
+| ROS007 | Strong SSH crypto explicitly disabled | Low |
+
+These are review hints, not proof of exposure or exploitability.
+
+## Security and privacy
+
+The toolkit operates on local text exports. It never connects to devices or modifies input files. Reports omit raw configuration values but can disclose security posture; handle them appropriately. Keep real exports outside this repository. Binary backups are unsupported. The toolkit does not sanitize original exports.
+
+This is not a complete RouterOS interpreter or an effective firewall evaluator. It does not resolve defaults, selectors, scripts, rule ordering, reachability or live state. A clean report is not a security certification. Unparsed commands are counted in JSON, table and HTML. Command counts are not live inventory totals.
+
+## Development
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-To inspect your own export, keep it outside the repository. Use `--fail-on-high` to return status 1 when a high-severity heuristic finding is present.
+CI runs installation, tests and a CLI smoke check on Python 3.10–3.13. All examples use synthetic data.
 
-## Security and limitations
+## Contribute
 
-This is a preliminary heuristic audit, not a RouterOS interpreter or effective firewall evaluator. It does not resolve defaults, selectors, scripts, rule ordering, reachability or live state. Findings require manual review; no findings does not mean a device is secure. Unparsed commands are counted in JSON. CSV contains findings only. Binary backups are not supported. Reports avoid raw input values but may still disclose security posture and should be handled accordingly. Never commit real exports or credentials. The toolkit does not redact or make original RSC files safe to publish.
+Network operators and developers are welcome to share feedback, propose rules or submit reproducible bug reports with synthetic fixtures. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CHANGELOG.md](CHANGELOG.md).
 
-## Roadmap
-
-Improve parser coverage and tests, build a safe export redaction workflow, add structured inventory, and explore read-only integrations for Huawei OLT, Zabbix and Proxmox. These features are planned, not available today.
-
-## Community
-
-Feedback and reproducible issues using synthetic data are welcome. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and [Spanish guide](docs/es.md).
-
-License: Apache-2.0.
+Licensed under [Apache 2.0](LICENSE).
