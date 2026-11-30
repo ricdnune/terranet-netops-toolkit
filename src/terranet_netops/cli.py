@@ -5,17 +5,20 @@ import json
 from pathlib import Path
 import sys
 from .audit import audit
+from .reporting import render_html, render_table
 from . import __version__
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Terranet NetOps — offline RouterOS configuration review")
     parser.add_argument('--version', action='version', version=__version__)
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('audit', help='Audit a local text RouterOS export')
-    p.add_argument('input', type=Path)
-    p.add_argument('--format', choices=['json', 'csv'], default='json')
-    p.add_argument('--fail-on-high', action='store_true')
+    p.add_argument('input', type=Path, help='UTF-8 RouterOS text export')
+    p.add_argument('--format', choices=['json', 'csv', 'table', 'html'], default='json',
+                   help='Report format (default: json)')
+    p.add_argument('--fail-on-high', action='store_true',
+                   help='Return status 1 if a high-severity finding exists')
     args = parser.parse_args(argv)
     try:
         if args.input.stat().st_size > 10 * 1024 * 1024:
@@ -28,10 +31,14 @@ def main(argv=None):
     report = audit(source)
     if args.format == 'json':
         print(json.dumps(report, indent=2))
-    else:
+    elif args.format == 'csv':
         writer = csv.DictWriter(sys.stdout, fieldnames=['rule', 'severity', 'line', 'message'])
         writer.writeheader()
         writer.writerows(report['findings'])
+    elif args.format == 'table':
+        print(render_table(report))
+    else:
+        print(render_html(report))
     return 1 if args.fail_on_high and any(f['severity'] == 'high' for f in report['findings']) else 0
 
 
