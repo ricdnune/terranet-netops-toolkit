@@ -18,3 +18,5 @@ jobs:
       - run: terranet-netops audit examples/synthetic.rsc
       - run: terranet-netops audit examples/synthetic.rsc --format table
       - run: terranet-netops audit examples/synthetic.rsc --format html > report.html
+      - run: terranet-netops share-summary examples/synthetic.rsc > summary.json
+      - run: terranet-netops --version

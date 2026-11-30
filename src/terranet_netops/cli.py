@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from .audit import audit
 from .reporting import render_html, render_table
+from .sharing import share_summary
 from . import __version__
 
 
@@ -19,6 +20,8 @@ def main(argv=None):
                    help='Report format (default: json)')
     p.add_argument('--fail-on-high', action='store_true',
                    help='Return status 1 if a high-severity finding exists')
+    s = sub.add_parser('share-summary', help='Create a minimized JSON audit summary (not a sanitized RSC)')
+    s.add_argument('input', type=Path, help='UTF-8 RouterOS text export')
     args = parser.parse_args(argv)
     try:
         if args.input.stat().st_size > 10 * 1024 * 1024:
@@ -28,6 +31,9 @@ def main(argv=None):
             parser.error('Binary input unsupported; use a text .rsc export')
     except (OSError, UnicodeError):
         parser.error('Cannot read UTF-8 configuration input')
+    if args.command == 'share-summary':
+        print(json.dumps(share_summary(source), indent=2))
+        return 0
     report = audit(source)
     if args.format == 'json':
         print(json.dumps(report, indent=2))

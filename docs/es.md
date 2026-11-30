@@ -18,9 +18,17 @@ terranet-netops audit examples/synthetic.rsc --format html > report.html
 terranet-netops audit examples/synthetic.rsc --format csv
 ```
 
-JSON sigue siendo la salida predeterminada. Abre el HTML en tu navegador local; no necesita servidor ni conexión a Internet. Los formatos tabla y HTML están en desarrollo y no forman parte del release 0.1.0.
+JSON sigue siendo la salida predeterminada. Abre el HTML en tu navegador local; no necesita servidor ni conexión a Internet. Los formatos tabla y HTML forman parte de la versión 0.2.0.
 
 El parámetro `--fail-on-high` retorna código 1 si existe un hallazgo de severidad alta. Una entrada inválida retorna código 2.
+
+## Resumen minimizado
+
+```bash
+terranet-netops share-summary examples/synthetic.rsc > summary.json
+```
+
+Genera un JSON con conteos por regla y severidad, sin valores de configuración, rutas, nombres, IP, credenciales, inventario ni números de línea. No produce una exportación RSC sanitizada ni restaurable. Los conteos pueden revelar la postura de seguridad; revisa y autoriza su divulgación.
 
 ## Alcance y seguridad
 
